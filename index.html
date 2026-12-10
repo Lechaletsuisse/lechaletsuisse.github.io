@@ -61,6 +61,20 @@ ul.plats{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:20px}
 .encart p{margin:0}
 .encart .choix{margin-top:8px;display:grid;gap:2px;color:var(--craie-doux);font-size:.95rem}
 
+
+.pop{position:fixed;inset:0;z-index:50;background:rgba(10,16,14,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px}
+.pop[hidden]{display:none}
+.pop-carte{width:100%;max-width:440px;max-height:88vh;overflow:auto;background:var(--ardoise);border:1px solid var(--or);border-radius:14px;padding:26px 22px 22px;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:left}
+.pop-sur{margin:0;text-align:center;color:var(--or);font-size:.76rem;letter-spacing:.3em;text-transform:uppercase}
+.pop-carte h2{font-family:var(--display);font-weight:400;font-size:1.9rem;margin:6px 0 0;text-align:center;line-height:1.15}
+.pop-carte .intro{text-align:center}
+.pop-carte ul.plats{margin-top:22px;padding-top:18px;border-top:1px solid var(--bois)}
+.pop-btn{display:block;width:100%;margin-top:24px;padding:13px 16px;border:0;border-radius:999px;background:var(--or);color:var(--ardoise);font:600 1rem var(--body);cursor:pointer}
+.pop-x{position:absolute;top:10px;right:12px;width:40px;height:40px;border:0;background:none;color:var(--craie-doux);font-size:1.6rem;line-height:1;cursor:pointer}
+.pop-carte{position:relative}
+nav.cats button{display:block;white-space:nowrap;font:500 .88rem var(--body);padding:7px 14px;border:1px solid var(--or);border-radius:999px;background:var(--or);color:var(--ardoise);cursor:pointer}
+body.bloque{overflow:hidden}
+
 footer{max-width:760px;margin:0 auto;padding:24px 20px 48px;border-top:1px solid var(--bois);color:var(--craie-doux);font-size:.85rem;text-align:center}
 footer p{margin:4px 0}
 
@@ -81,6 +95,17 @@ footer p{margin:4px 0}
 
 <main id="carte"></main>
 
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="pop-titre" hidden>
+  <div class="pop-carte">
+    <button class="pop-x" type="button" aria-label="Fermer" data-fermer>×</button>
+    <p class="pop-sur">Chalet Suisse</p>
+    <h2 id="pop-titre">Suggestions hors carte</h2>
+    <p class="intro">Selon l'arrivage et l'envie du Chef.</p>
+    <ul class="plats" id="sugg-liste"></ul>
+    <button class="pop-btn" type="button" data-fermer>Voir la carte</button>
+  </div>
+</div>
+
 <footer>
   <p>Informations allergènes disponibles sur demande auprès de notre équipe.</p>
   <p>Prix TTC, service compris.</p>
@@ -91,25 +116,26 @@ footer p{margin:4px 0}
 //  LA CARTE — c'est ici qu'on modifie les plats et les prix.
 //  p:"16,50" = prix affiché · p:"" = pas de prix · p:null = "Selon le moment"
 // ============================================================
-const MENU_ENFANT_PRIX = "10,50";
+const MENU_ENFANT_PRIX = "11,50";
 
 const CARTE = [
   { id:"entrees", titre:"Entrées", plats:[
-    {n:"Salade du Vercors", p:"16,50", d:"Salade, crudités, ravioles grillées, bleu de Sassenage.", t:["Du terroir"]},
-    {n:"Bo-bun", p:"17,00", d:"Nouilles de riz, carottes, concombre, pousses de soja, menthe et coriandre, cacahuètes, bœuf cinq épices et nems maison."},
-    {n:"Escargots au beurre persillé", p:"13,50", d:"La douzaine."},
-    {n:"Nems maison", p:"8,50", d:"4 pièces.", t:["Fait maison"]},
-    {n:"Assiette de charcuterie", p:"14,50", d:"Coppa, rosette, saucisson à l'ail fumé, jambon cru ibérique."}
+    {n:"Salade du Vercors", p:"17,50", d:"Salade, crudités, ravioles grillées, bleu de Sassenage.", t:["Du terroir"]},
+    {n:"Bo-bun", p:"17,50", d:"Nouilles de riz, carottes, concombre, pousses de soja, menthe et coriandre, cacahuètes, bœuf cinq épices et nems maison."},
+    {n:"Escargots au beurre persillé", p:"14,50", d:"La douzaine."},
+    {n:"Nems maison", p:"9,00", d:"4 pièces.", t:["Fait maison"]},
+    {n:"Assiette de charcuterie", p:"16,50", d:"Coppa, rosette, saucisson à l'ail fumé, jambon cru ibérique."}
   ]},
   { id:"enfants", titre:"Menu enfant", intro:"Pour les moins de 12 ans.", menuEnfant:true },
   { id:"gratines", titre:"Plats gratinés", plats:[
-    {n:"Escalope savoyarde", p:"20,50", d:"Escalope de poulet et jambon cru gratinés au reblochon, accompagnée de salade verte."},
-    {n:"Tartiflette", p:"", t:["De saison"]},
-    {n:"Boîte chaude", p:"", t:["De saison"]},
-    {n:"Ravioles gratinées au bleu du Vercors", p:"17,50", d:"Accompagnées de salade verte.", t:["Du terroir"]},
-    {n:"Ravioles gratinées aux morilles", p:"18,50", d:"Accompagnées de salade verte."},
-    {n:"Gratin dauphinois maison", p:"15,50", d:"Accompagné de salade verte.", t:["Fait maison"]}
-  ], extras:[{n:"Supplément charcuterie", p:""}]},
+    {n:"Escalope savoyarde", p:"22,00", d:"Escalope de poulet et jambon cru gratinés au reblochon, accompagnée de salade verte."},
+    {n:"Tartiflette", p:"19,50", t:["De saison"]},
+    {n:"Tartiflette + charcuterie", p:"24,50", t:["De saison"]},
+    {n:"Boîte chaude", p:"24,50", t:["De saison"]},
+    {n:"Ravioles gratinées au bleu du Vercors", p:"18,50", d:"Accompagnées de salade verte.", t:["Du terroir"]},
+    {n:"Ravioles gratinées aux morilles", p:"19,50", d:"Accompagnées de salade verte."},
+    {n:"Gratin dauphinois maison", p:"16,50", d:"Accompagné de salade verte.", t:["Fait maison"]}
+  ]},
   { id:"viandes", titre:"Nos viandes", intro:"Servies avec frites et salade verte.", plats:[
     {n:"Brochette de bœuf sur potence", p:"35,00", d:"Cœur de rumsteck charolais, 350 g, servi suspendu à table, avec sauce au choix.", t:["Spécialité"]},
     {n:"La pièce du boucher", p:null, d:"Demandez la suggestion du moment."}
@@ -119,13 +145,13 @@ const CARTE = [
   ]},
   { id:"burgers", titre:"Nos burgers", intro:"Tous servis avec frites et salade verte. Version végétarienne possible : le steak est remplacé par un rösti de pomme de terre.", plats:[
     {n:"Le Classic", p:"16,90", d:"Steak haché charolais 150 g, crudités, cheddar, sauce burger.", t:["Végé possible"]},
-    {n:"Le Grenoblois", p:"17,50", d:"Steak haché charolais 150 g, crudités, noix, bacon grillé, sauce au bleu du Vercors.", t:["Végé possible"]},
-    {n:"Le Savoyard", p:"18,00", d:"Steak haché charolais, bacon grillé, sauce burger, reblochon.", t:["Végé possible"]},
+    {n:"Le Grenoblois", p:"18,00", d:"Steak haché charolais 150 g, crudités, noix, bacon grillé, sauce au bleu du Vercors.", t:["Végé possible"]},
+    {n:"Le Savoyard", p:"18,50", d:"Steak haché charolais, bacon grillé, sauce burger, reblochon.", t:["Végé possible"]},
     {n:"Le Chicken", p:"16,90", d:"Tenders de poulet, crudités, cheddar, sauce burger."}
   ], extras:[{n:"Version double (supplément steak)", p:"5,00"}]},
   { id:"fromages", titre:"Spécialités fromagères", intro:"Nos classiques de l'hiver.", plats:[
-    {n:"Fondue savoyarde", p:"", d:"Accompagnée de salade verte.", t:["De saison"]},
-    {n:"Raclette", p:"", d:"Accompagnée de charcuterie.", t:["De saison"]}
+    {n:"Fondue savoyarde", p:"26,00", d:"Accompagnée de salade verte.", t:["De saison"]},
+    {n:"Raclette", p:"27,50", d:"Accompagnée de charcuterie.", t:["De saison"]}
   ]}
 ];
 
@@ -135,7 +161,7 @@ const tagHtml = t => !t ? "" : `<div class="tags">${t.map(x => `<span class="tag
 const ligne = (n,p) => `<div class="ligne"><span class="nom">${esc(n)}</span><span class="points" aria-hidden="true"></span>${
   p === null ? `<span class="prix moment">Selon le moment</span>` : p ? `<span class="prix">${esc(p)} €</span>` : ""}</div>`;
 
-document.getElementById("nav").innerHTML = CARTE.map(c => `<li><a href="#${c.id}">${esc(c.titre)}</a></li>`).join("");
+document.getElementById("nav").innerHTML = `<li id="nav-sugg" hidden><button type="button" id="ouvrir-sugg">★ Hors carte</button></li>` + CARTE.map(c => `<li><a href="#${c.id}">${esc(c.titre)}</a></li>`).join("");
 
 document.getElementById("carte").innerHTML = CARTE.map(c => {
   let h = `<section class="cat" id="${c.id}" aria-labelledby="t-${c.id}"><h2 id="t-${c.id}">${esc(c.titre)}</h2>`;
@@ -148,6 +174,44 @@ document.getElementById("carte").innerHTML = CARTE.map(c => {
   if (c.extras) h += `<div class="extras">${c.extras.map(x => ligne(x.n,x.p)).join("")}</div>`;
   return h + `</section>`;
 }).join("");
+
+// ---------- Suggestions du moment (lues dans le Google Sheet) ----------
+const SHEET_ID = "1roA_DSX11mQ3U-ALWG9GMrMXVgqqntYTbm_1xV5lNC0";
+function parseCSV(t){
+  const rows=[]; let row=[], f="", q=false;
+  for (let i=0;i<t.length;i++){
+    const c=t[i];
+    if (q){ if (c==='"'){ if (t[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if (c==='"') q=true;
+    else if (c===','){ row.push(f); f=""; }
+    else if (c==='\n' || c==='\r'){ if (c==='\r' && t[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=""; }
+    else f+=c;
+  }
+  if (f!=="" || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+const prixTexte = p => { p=(p||"").trim(); if(!p) return ""; return /€/.test(p) ? p.replace(/\s*€\s*$/,"") : p; };
+const pop = document.getElementById("pop");
+function ouvrirPop(){ pop.hidden = false; document.body.classList.add("bloque"); pop.querySelector(".pop-btn").focus(); }
+function fermerPop(){ pop.hidden = true; document.body.classList.remove("bloque"); }
+pop.addEventListener("click", e => { if (e.target === pop || e.target.closest("[data-fermer]")) fermerPop(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !pop.hidden) fermerPop(); });
+document.getElementById("ouvrir-sugg").addEventListener("click", ouvrirPop);
+
+fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&_=${Date.now()}`)
+  .then(r => r.ok ? r.text() : Promise.reject(r.status))
+  .then(txt => {
+    const lignes = parseCSV(txt).slice(1)
+      .filter(r => (r[0]||"").trim().toUpperCase().startsWith("OUI") && (r[1]||"").trim());
+    if (!lignes.length) return;
+    document.getElementById("sugg-liste").innerHTML = lignes.map(r => {
+      const d=(r[2]||"").trim(), p=prixTexte(r[3]);
+      return `<li>${ligne(r[1].trim(), p)}${d?`<p class="desc">${esc(d)}</p>`:""}</li>`;
+    }).join("");
+    document.getElementById("nav-sugg").hidden = false;
+    ouvrirPop();
+  })
+  .catch(() => {});
 
 const liens = [...document.querySelectorAll("nav.cats a")];
 const obs = new IntersectionObserver(es => es.forEach(e => {
